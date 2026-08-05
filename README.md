@@ -12,21 +12,34 @@ By integrating **Rolling Mean Noise Reduction**, **Piece-wise Linear Target Form
 ## Executive Summary & Key Results
 
 ### 1. Regression Metrics (Test Set: 100 Engine Units)
-- **RMSE:** `13.91 cycles`
-- **MAE:** `9.79 cycles`
-- **$R^2$ Score:** `0.8795`
-- **NASA S-Score:** `328.24` (Penalizes late estimations heavily to prevent catastrophic failures)
+- **RMSE:** 13.91 cycles
+- **MAE:** 9.79 cycles
+- **$R^2$ Score:** 0.8795
+- **NASA S-Score:** 328.24 (Penalizes late estimations heavily to prevent catastrophic failures)
 
 ### 2. Predictive Maintenance / Anomaly Detection (Threshold $\le$ 45 Cycles)
-- **Accuracy:** `97.00%`
-- **Precision:** `90.32%`
-- **Recall:** `100.00%` (Zero critical degradation events missed!)
-- **F1-Score:** `0.9492`
+- **Accuracy:** 97.00%
+- **Precision:** 90.32%
+- **Recall:** 100.00% (Zero critical degradation events missed)
+- **F1-Score:** 0.9492
 
-```text
-Confusion Matrix:
-   TN (Healthy Engines Correct):  69
-   FP (False Alarm Engines):       3
-   FN (Missed Degradation):        0  <-- CRITICAL SUCCESS: Zero Missed Failures
-   TP (Degraded Engines Correct): 28
-Architecture & Key Engineering HighlightsSensor Feature Engineering & Noise Reduction:Filtered zero-variance/flatline sensors down to 14 informative sensor channels. Applied temporal Rolling Mean Smoothing (Window = 5) to reduce industrial sensor noise.Piece-wise Linear RUL Target:Capped early-stage healthy engine RUL at 125 cycles to align with real-world degradation physics.1D CNN + LSTM Hybrid Network:1D CNN Block: Extracts local temporal patterns and spatial feature maps across sensor channels.LSTM Block: Captures long-term sequential dependencies across time windows (Window Size = 30).Asymmetric NASA Loss Function:Standard MSE treats overestimation and underestimation equally. In predictive maintenance, overestimating RUL leads to unpredicted failure. Designed a custom loss function weighted heavily ($\alpha_{late} = 1.5$) against late predictions.
+**Confusion Matrix Results:**
+
+| Classification | Count | Description |
+| :--- | :--- | :--- |
+| **TN (True Negative)** | 69 | Healthy Engines Correct |
+| **FP (False Positive)** | 3 | False Alarm Engines |
+| **FN (False Negative)** | 0 | Missed Degradation (**CRITICAL SUCCESS**) |
+| **TP (True Positive)** | 28 | Degraded Engines Correct |
+
+## Architecture & Key Engineering Highlights
+
+*   **Sensor Feature Engineering & Noise Reduction:** 
+    Filtered zero-variance/flatline sensors down to 14 informative sensor channels. Applied temporal Rolling Mean Smoothing (Window = 5) to reduce industrial sensor noise.
+*   **Piece-wise Linear RUL Target:** 
+    Capped early-stage healthy engine RUL at 125 cycles to align with real-world degradation physics.
+*   **1D CNN + LSTM Hybrid Network:**
+    *   **1D CNN Block:** Extracts local temporal patterns and spatial feature maps across sensor channels.
+    *   **LSTM Block:** Captures long-term sequential dependencies across time windows (Window Size = 30).
+*   **Asymmetric NASA Loss Function:** 
+    Standard MSE treats overestimation and underestimation equally. In predictive maintenance, overestimating RUL leads to unpredicted failure. Designed a custom loss function weighted heavily ($\alpha_{late} = 1.5$) against late predictions.
